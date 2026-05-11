@@ -93,7 +93,7 @@ POST /tasks/addTask
 
 #### Eliminar una tarea
 ```http
-DELETE /tasks/deleteTask/:id
+DELETE /tasks/removeTask/:id
 ```
 
 **Parámetros:**
@@ -144,7 +144,7 @@ POST /goals/addGoal
 
 #### Eliminar una meta
 ```http
-DELETE /goals/deleteGoal/:id
+DELETE /goals/removeGoal/:id
 ```
 
 **Parámetros:**
@@ -264,7 +264,7 @@ curl -X POST \
 # Eliminar tarea
 curl -X DELETE \
   -H "Authorization: 123456" \
-  http://localhost:3000/tasks/deleteTask/1703123456789.1234
+  http://localhost:3000/tasks/removeTask/1703123456789.1234
 ```
 
 ### Con Postman
@@ -273,7 +273,10 @@ curl -X DELETE \
 2. Usa los siguientes endpoints:
    - `GET http://localhost:3000/tasks/getTasks`
    - `POST http://localhost:3000/tasks/addTask`
-   - `DELETE http://localhost:3000/tasks/deleteTask/:id`
+   - `DELETE http://localhost:3000/tasks/removeTask/:id`
+   - `GET http://localhost:3000/goals/getGoals`
+   - `POST http://localhost:3000/goals/addGoal`
+   - `DELETE http://localhost:3000/goals/removeGoal/:id`
 
 ## 📄 Licencia
 

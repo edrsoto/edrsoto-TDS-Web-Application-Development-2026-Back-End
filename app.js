@@ -7,8 +7,8 @@ const router = express.Router();
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
-var usersTask = require('./routes/tasks');
-var usersGoal = require('./routes/goals');
+var tasksRouter = require('./routes/tasks');
+var goalsRouter = require('./routes/goals');
 
 var app = express();
 
@@ -22,7 +22,8 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
-router.use((req, res, next) => {
+// Middleware de autenticación a nivel de app
+app.use((req, res, next) => {
   if(req.headers.authorization && req.headers.authorization==='123456') {
     next();
   } else {
@@ -30,13 +31,10 @@ router.use((req, res, next) => {
   }
 });
 
-
-app.use('/', router);
-
-router.use('/', indexRouter);
-router.use('/users', usersRouter);
-router.use('/tasks', usersTask);
-router.use('/goals', usersGoal);
+app.use('/', indexRouter);
+app.use('/users', usersRouter);
+app.use('/tasks', tasksRouter);
+app.use('/goals', goalsRouter);
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
