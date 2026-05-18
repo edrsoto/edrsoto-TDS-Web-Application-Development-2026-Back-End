@@ -1,3 +1,4 @@
+require('dotenv').config();
 var createError = require('http-errors');
 var express = require('express');
 var path = require('path');
@@ -5,12 +6,27 @@ var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const router = express.Router();
 
+var { connectDB } = require('./config/db');
+
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 var tasksRouter = require('./routes/tasks');
 var goalsRouter = require('./routes/goals');
 
 var app = express();
+
+async function inizializeDatabase() {
+  try {
+    if (process.env.DATABASE === 'MONGODB') {
+      await connectDB();
+      console.log('Database initialized successfully');
+    }
+  } catch (error) {
+    console.error('Error initializing database:', error);
+  }
+}
+
+inizializeDatabase();
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));

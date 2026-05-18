@@ -1,36 +1,98 @@
 var express = require('express');
 var router = express.Router();
+var TaskSchema = require('../models/tasks');
+
+const DATABASE = process.env.DATABASE;
 
 let tasks = [];
 
-router.get('/getTasks', function(req, res, next) {
-  res.status(200).json(tasks);
-});
+router.get('/getTasks', async function(req, res, next) {
 
-router.post('/addTask', function(req, res, next) {
-    const { name, description, dueDate } = req.body;
-    if (name && name.trim() !== '' && description && description.trim() !== '' && dueDate && dueDate.trim() !== '') {
-        const newTask = {
-            id: Date.now() + Math.floor(Math.random() * 1000) + 1,
-            name,
-            description,
-            dueDate
-        };
-        tasks.push(newTask);
-        res.status(200).json(newTask);
-    } else {
-        res.status(400).json({ error: 'Missing required fields' });
+    try {
+        if (DATABASE === 'MONGODB') {
+            let response = await TaskSchema.find({});
+            return res.status(200).json(response);
+        }
+
+    } catch (err) {
+        res.status(500).json({
+            error: err.message || "Error fetching tasks"
+        });
     }
 });
 
-router.delete('/removeTask/:id', function(req, res, next) {
-    if (req.params && req.params.id && !isNaN(req.params.id)) {
-        const taskId = parseInt(req.params.id);
-        tasks = tasks.filter(task => task.id !== taskId);
-        res.status(200).json({ message: `Task with id ${taskId} removed successfully` });
+router.post('/addTask', async function(req, res, next) {
+
+    if(req.body && req.body.name && req.body.description && req.body.dueDate){
+
+        try {
+
+            req.body.dueDate = new Date(req.body.dueDate);
+
+            // MONGODB
+            if (DATABASE === 'MONGODB') {
+
+                let task = new TaskSchema(req.body);
+
+                let response = await task.save();
+
+                return res.status(200).json(response);
+
+            }
+
+        } catch (err) {
+
+            res.status(500).json({
+                error: err.message || "Error saving task"
+            });
+
+        }
+
     } else {
-        res.status(400).json({ error: 'Invalid task ID' });
+
+        res.status(400).json({
+            error: "Missing required fields: name, description, dueDate"
+        });
+
     }
+
+});
+
+router.delete('/removeTask/:id', async function(req, res, next) {
+
+    if(req.params && req.params.id){
+
+        let id = req.params.id;
+
+        try {
+
+            // MONGODB
+            if (DATABASE === 'MONGODB') {
+
+                await TaskSchema.findByIdAndDelete(id);
+
+                return res.status(200).json({
+                    message: "Task removed successfully"
+                });
+
+            }
+
+        } catch (err) {
+
+            res.status(500).json({
+                error: err.message || "Error removing task"
+            });
+
+        }
+
+    } else {
+
+        res.status(400).json({
+            error: "Missing required fields: id"
+        });
+
+    }
+
 });
 
 module.exports = router;
