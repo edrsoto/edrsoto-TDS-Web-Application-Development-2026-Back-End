@@ -29,6 +29,9 @@ router.post('/addGoal', async function(req, res, next) {
 
             req.body.dueDate = new Date(req.body.dueDate);
 
+            // Eliminar _id si viene del frontend (Mongoose lo genera automáticamente)
+            delete req.body._id;
+
             // MONGODB
             if (DATABASE === 'MONGODB') {
 

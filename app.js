@@ -5,7 +5,7 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 const router = express.Router();
-
+var cors = require('cors');
 var { connectDB } = require('./config/db');
 
 var indexRouter = require('./routes/index');
@@ -29,6 +29,7 @@ async function inizializeDatabase() {
 inizializeDatabase();
 
 // view engine setup
+app.use(cors());
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'pug');
 

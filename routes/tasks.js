@@ -23,16 +23,24 @@ router.get('/getTasks', async function(req, res, next) {
 
 router.post('/addTask', async function(req, res, next) {
 
+    console.log('POST /addTask - req.body:', req.body);
+    console.log('DATABASE:', DATABASE);
+
     if(req.body && req.body.name && req.body.description && req.body.dueDate){
 
         try {
 
             req.body.dueDate = new Date(req.body.dueDate);
+            console.log('Converted dueDate:', req.body.dueDate);
+
+            // Eliminar _id si viene del frontend (Mongoose lo genera automáticamente)
+            delete req.body._id;
 
             // MONGODB
             if (DATABASE === 'MONGODB') {
 
                 let task = new TaskSchema(req.body);
+                console.log('Task object:', task);
 
                 let response = await task.save();
 
@@ -42,6 +50,7 @@ router.post('/addTask', async function(req, res, next) {
 
         } catch (err) {
 
+            console.error('Error saving task:', err);
             res.status(500).json({
                 error: err.message || "Error saving task"
             });
