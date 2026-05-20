@@ -7,14 +7,16 @@ Una API RESTful construida con Express.js para la gestión de tareas y metas. Es
 - **Gestión de Tareas**: Crear, listar y eliminar tareas
 - **Gestión de Metas**: Crear, listar y eliminar metas
 - **Autenticación Simple**: Sistema de autorización basado en headers
-- **Almacenamiento en Memoria**: Datos almacenados temporalmente en memoria
+- **Persistencia con MongoDB**: Datos almacenados en base de datos MongoDB
 - **Logging**: Integración con Morgan para registro de peticiones
 - **Manejo de Errores**: Gestión robusta de errores HTTP
+- **CORS**: Configuración de CORS para permitir peticiones desde otros orígenes
 
 ## 📋 Requisitos Previos
 
 - Node.js (versión 14 o superior)
 - npm (gestor de paquetes de Node.js)
+- MongoDB (local o en la nube con MongoDB Atlas)
 
 ## 🛠️ Instalación
 
@@ -27,6 +29,13 @@ cd tasksbackend
 2. Instala las dependencias:
 ```bash
 npm install
+```
+
+3. Configura las variables de entorno creando un archivo `.env`:
+```env
+MONGO_URI=mongodb+srv://<username>:<password>@cluster0.example.mongodb.net/tasksAndGoals?appName=Cluster0
+DATABASE=MONGODB
+PORT=3000
 ```
 
 ## 🏃‍♂️ Ejecución
@@ -83,10 +92,12 @@ POST /tasks/addTask
 ```json
 [
   {
-    "id": 1703123456789.1234,
+    "_id": "6a0e28a89ce84ac13a32787b",
     "name": "Nombre de la tarea",
     "description": "Descripción de la tarea",
-    "dueDate": "2024-12-31"
+    "dueDate": "2024-12-31T00:00:00.000Z",
+    "createdAt": "2026-05-20T21:00:00.000Z",
+    "updatedAt": "2026-05-20T21:00:00.000Z"
   }
 ]
 ```
@@ -134,10 +145,12 @@ POST /goals/addGoal
 ```json
 [
   {
-    "id": 1703123456789.1234,
+    "_id": "6a0e28a89ce84ac13a32787c",
     "name": "Nombre de la meta",
     "description": "Descripción de la meta",
-    "dueDate": "2024-12-31"
+    "dueDate": "2024-12-31T00:00:00.000Z",
+    "createdAt": "2026-05-20T21:00:00.000Z",
+    "updatedAt": "2026-05-20T21:00:00.000Z"
   }
 ]
 ```
@@ -175,6 +188,11 @@ Endpoint de usuarios básico.
 tasksbackend/
 ├── bin/
 │   └── www              # Script de inicio del servidor
+├── config/              # Configuración de la base de datos
+│   └── db.js             # Conexión a MongoDB
+├── models/              # Modelos Mongoose
+│   ├── tasks.js          # Modelo de Task
+│   └── goals.js          # Modelo de Goal
 ├── public/              # Archivos estáticos
 ├── routes/              # Definición de rutas
 │   ├── index.js         # Ruta principal
@@ -184,13 +202,19 @@ tasksbackend/
 ├── views/               # Plantillas Pug
 ├── app.js               # Configuración principal de Express
 ├── package.json         # Dependencias y scripts
+├── .env                 # Variables de entorno
+├── .gitignore           # Archivos ignorados por Git
+├── Dockerfile           # Configuración de Docker
 └── README.md            # Este archivo
 ```
 
 ## 📦 Dependencias
 
 - **express** (v5.2.1): Framework web para Node.js
+- **mongoose** (v9.6.2): ODM para MongoDB
 - **morgan** (v1.10.1): Middleware para logging de peticiones HTTP
+- **cors** (v2.8.5): Middleware para CORS
+- **dotenv** (v16.4.5): Carga de variables de entorno
 - **cookie-parser** (v1.4.4): Middleware para parsear cookies
 - **debug** (v2.6.9): Utilidad de debugging
 - **http-errors** (v1.6.3): Creación de errores HTTP
@@ -201,6 +225,8 @@ tasksbackend/
 ### Variables de Entorno
 
 - `PORT`: Puerto en el que se ejecutará el servidor (default: 3000)
+- `MONGO_URI`: URI de conexión a MongoDB
+- `DATABASE`: Tipo de base de datos a usar (MONGODB)
 
 ### Configuración del Servidor
 
@@ -210,6 +236,8 @@ El servidor se configura automáticamente con:
 - Servir archivos estáticos desde la carpeta `public`
 - Logging de peticiones con Morgan
 - Middleware de autenticación global
+- Middleware de CORS
+- Conexión a MongoDB (si DATABASE=MONGODB)
 
 ## 🔧 Desarrollo
 
@@ -231,20 +259,18 @@ La aplicación incluye manejo de errores para:
 
 ## 🐛 Problemas Conocidos
 
-1. **Almacenamiento Volátil**: Los datos se pierden al reiniciar el servidor ya que se almacenan en memoria.
-2. **Validación Básica**: La validación de datos es mínima y podría mejorarse.
-3. **Autenticación Simple**: El sistema de autenticación es muy básico y no es seguro para producción.
+1. **Validación Básica**: La validación de datos es mínima y podría mejorarse.
+2. **Autenticación Simple**: El sistema de autenticación es muy básico y no es seguro para producción.
 
 ## 🚀 Mejoras Futuras
 
-- [ ] Implementar base de datos (MongoDB/PostgreSQL)
 - [ ] Sistema de autenticación más robusto (JWT)
 - [ ] Validación de datos mejorada
 - [ ] Tests unitarios y de integración
 - [ ] Documentación con Swagger/OpenAPI
 - [ ] Rate limiting
-- [ ] CORS configuration
-- [ ] Environment variables configuration
+- [ ] Paginación de resultados
+- [ ] Filtros y búsqueda avanzada
 
 ## 📝 Ejemplos de Uso
 
@@ -261,10 +287,10 @@ curl -X POST \
   -d '{"name":"Estudiar Node.js","description":"Completar tutorial","dueDate":"2024-12-31"}' \
   http://localhost:3000/tasks/addTask
 
-# Eliminar tarea
+# Eliminar tarea (usando ObjectId de MongoDB)
 curl -X DELETE \
   -H "Authorization: 123456" \
-  http://localhost:3000/tasks/removeTask/1703123456789.1234
+  http://localhost:3000/tasks/removeTask/6a0e28a89ce84ac13a32787b
 ```
 
 ### Con Postman
@@ -277,6 +303,20 @@ curl -X DELETE \
    - `GET http://localhost:3000/goals/getGoals`
    - `POST http://localhost:3000/goals/addGoal`
    - `DELETE http://localhost:3000/goals/removeGoal/:id`
+
+## 🐳 Docker
+
+Para ejecutar la aplicación con Docker:
+
+1. Construye la imagen:
+```bash
+docker build -t tasksbackend .
+```
+
+2. Ejecuta el contenedor:
+```bash
+docker run -p 3000:3000 --env-file .env tasksbackend
+```
 
 ## 📄 Licencia
 

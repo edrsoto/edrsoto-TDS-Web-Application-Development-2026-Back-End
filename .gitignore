@@ -1,3 +1,14 @@
 node_modules
 .DS_Store
 .env
+.env.local
+.env.*.local
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+logs
+*.log
+coverage
+.nyc_output
+.vscode
+.idea
